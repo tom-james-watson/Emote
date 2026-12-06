@@ -44,6 +44,17 @@ class Settings(Adw.PreferencesDialog):
         font.connect("notify::selected", self.on_font_changed)
         group.add(font)
 
+        recent_rows = Adw.ComboRow(
+            title="Recently Used",
+            model=Gtk.StringList.new(
+                ["1 row"]
+                + [f"{rows} rows" for rows in user_data.RECENT_ROW_OPTIONS[1:]]
+            ),
+        )
+        recent_rows.set_selected(user_data.RECENT_ROW_OPTIONS.index(picker.recent_rows))
+        recent_rows.connect("notify::selected", self.on_recent_rows_changed)
+        group.add(recent_rows)
+
         paste_group = Adw.PreferencesGroup()
         page.add(paste_group)
         self.auto_paste = Adw.SwitchRow(
@@ -78,6 +89,9 @@ class Settings(Adw.PreferencesDialog):
     def on_font_changed(self, row, _property):
         self.picker.set_emoji_font(user_data.EMOJI_FONTS[row.get_selected()])
         self.set_font_map(self.picker.root.get_font_map())
+
+    def on_recent_rows_changed(self, row, _property):
+        self.picker.set_recent_rows(user_data.RECENT_ROW_OPTIONS[row.get_selected()])
 
     def on_auto_paste_changed(self, row, _property):
         if not self._refreshing_auto_paste:

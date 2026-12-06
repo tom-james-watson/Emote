@@ -14,6 +14,9 @@ SHELVE_PATH = os.path.join(DATA_DIR, "user_data")
 RECENT_EMOJIS = "recent_emojis"
 DEFAULT_RECENT_EMOJIS = ["🙂", "😄", "❤️", "👍", "🤞", "🔥", "🤣", "😍", "😭"]
 MAX_RECENT_EMOJIS = 60
+RECENT_ROWS = "recent_rows"
+DEFAULT_RECENT_ROWS = 2
+RECENT_ROW_OPTIONS = tuple(range(1, 11))
 EMOJI_USAGE_COUNTS = "emoji_usage_counts"
 
 ACCELERATOR_STRING = "accelerator_string"
@@ -60,6 +63,23 @@ os.makedirs(DATA_DIR, exist_ok=True)
 def load_recent_emojis():
     with shelve.open(SHELVE_PATH) as db:
         return db.get(RECENT_EMOJIS, DEFAULT_RECENT_EMOJIS)
+
+
+def normalize_recent_rows(rows):
+    try:
+        return max(RECENT_ROW_OPTIONS[0], min(RECENT_ROW_OPTIONS[-1], int(rows)))
+    except (TypeError, ValueError, OverflowError):
+        return DEFAULT_RECENT_ROWS
+
+
+def load_recent_rows():
+    with shelve.open(SHELVE_PATH) as db:
+        return normalize_recent_rows(db.get(RECENT_ROWS, DEFAULT_RECENT_ROWS))
+
+
+def update_recent_rows(rows):
+    with shelve.open(SHELVE_PATH) as db:
+        db[RECENT_ROWS] = normalize_recent_rows(rows)
 
 
 def load_emoji_usage_counts():
