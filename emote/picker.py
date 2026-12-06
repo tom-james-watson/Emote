@@ -104,6 +104,7 @@ class EmojiPicker(PickerDialogs, Adw.ApplicationWindow):
         self.selected_index = 0
         self.skintone_index = user_data.load_skintone_index()
         self.emoji_size = user_data.load_emoji_size()
+        self.recent_rows = user_data.load_recent_rows()
         self.emojis_per_row = 1
         self.active_category = "recent"
         self.category_jump = None
@@ -328,6 +329,15 @@ class EmojiPicker(PickerDialogs, Adw.ApplicationWindow):
         user_data.update_emoji_size(size)
         self.refresh_rows()
 
+    def set_recent_rows(self, rows):
+        rows = user_data.normalize_recent_rows(rows)
+        if rows == self.recent_rows:
+            return
+        self.recent_rows = rows
+        user_data.update_recent_rows(rows)
+        if not self.searching:
+            self.refresh_rows()
+
     def refresh_rows(self):
         if self.pending_grid_restore is not None:
             GLib.source_remove(self.pending_grid_restore)
@@ -471,9 +481,12 @@ class EmojiPicker(PickerDialogs, Adw.ApplicationWindow):
             self.portal_parent_toplevel = None
         self.portal_parent_handle = None
 
+    def limit_recent_entries(self, entries):
+        return entries[: self.emojis_per_row * self.recent_rows]
+
     def refresh_recent_rows(self):
         emojis.update_recent_category()
-        entries = emojis.get_emojis_by_category()["recent"][: self.emojis_per_row * 2]
+        entries = self.limit_recent_entries(emojis.get_emojis_by_category()["recent"])
         old_row_count = self.category_rows["smileys-people"] - 1
         old_entry_count = sum(
             len(self.rows.get_item(i).entries) for i in range(1, old_row_count + 1)
@@ -535,7 +548,7 @@ class EmojiPicker(PickerDialogs, Adw.ApplicationWindow):
         for category, title, _icon in emojis.get_category_order():
             entries = categories.get(category, [])
             if category == "recent":
-                entries = entries[: self.emojis_per_row * 2]
+                entries = self.limit_recent_entries(entries)
             self.category_rows[category] = len(rows)
             rows.append(PickerRow(category, title))
             for offset in range(0, len(entries), self.emojis_per_row):
@@ -564,7 +577,7 @@ class EmojiPicker(PickerDialogs, Adw.ApplicationWindow):
             self.search_selected_index = None
             self.search_grid_state = None
             if grid_state is not None:
-                _columns, _anchor, category_id, char = grid_state
+                _layout, _anchor, category_id, char = grid_state
                 _row, selected_index = self.find_grid_item(category_id, char)
             if selected_index is not None and self.display_emojis:
                 self.selected_index = min(selected_index, len(self.display_emojis) - 1)
@@ -572,7 +585,7 @@ class EmojiPicker(PickerDialogs, Adw.ApplicationWindow):
                 self.update_preview()
             if (
                 grid_state is not None
-                and grid_state[0] != self.emojis_per_row
+                and grid_state[0] != (self.emojis_per_row, self.recent_rows)
                 and grid_state[1] is not None
             ):
                 self.pending_grid_restore = GLib.timeout_add(
@@ -588,7 +601,7 @@ class EmojiPicker(PickerDialogs, Adw.ApplicationWindow):
             if self.display_emojis:
                 row = self.rows.get_item(self.emoji_rows[self.selected_index])
                 self.search_grid_state = (
-                    self.emojis_per_row,
+                    (self.emojis_per_row, self.recent_rows),
                     self.get_grid_anchor(),
                     row.category,
                     self.display_emojis[self.selected_index]["char"],
