@@ -1,4 +1,4 @@
-.PHONY: dev dev-debug dev-reset prod-reset dev-portal-identity format install test clean update-emojis flatpak flatpak-install flatpak-requirements flatpak-validate flatpak-clean flathub snap snap-clean
+.PHONY: dev dev-debug dev-reset prod-reset dev-portal-identity format install test translations clean update-emojis flatpak flatpak-install flatpak-requirements flatpak-validate flatpak-clean flathub snap snap-clean
 
 USER_DATA_HOME := $(if $(XDG_DATA_HOME),$(XDG_DATA_HOME),$(HOME)/.local/share)
 APP_ID := com.tomjwatson.Emote
@@ -55,11 +55,20 @@ format:
 install:
 	pipenv install --site-packages -d
 
+# A fixed locale keeps string-translation from leaking into assertions that
+# expect the original English text, regardless of the host's own locale.
 test:
-	pipenv run python -m unittest discover -v
+	LANGUAGE=C LC_ALL=C LANG=C pipenv run python -m unittest discover -v
+
+# Compile po/fr.po for `make dev`. Packaged builds compile and install
+# translations through meson instead; see po/meson.build.
+translations:
+	mkdir -p po/mo/fr/LC_MESSAGES
+	msgfmt po/fr.po -o po/mo/fr/LC_MESSAGES/emote.mo
 
 clean:
 	rm -r .flatpak-builder build/
+	rm -rf po/mo po/emote.pot
 
 update-emojis:
 	python3 tools/update_emojis.py

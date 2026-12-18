@@ -76,7 +76,7 @@ class ShortcutLabel(Gtk.Box):
 
 class KeyboardShortcuts(Adw.Dialog):
     def __init__(self, picker, update_accelerator):
-        super().__init__(title="Keyboard Shortcuts")
+        super().__init__(title=_("Keyboard Shortcuts"))
         self.picker = picker
         self.update_accelerator = update_accelerator
         self.recording = False
@@ -96,7 +96,7 @@ class KeyboardShortcuts(Adw.Dialog):
 
         if config.is_wayland:
             row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
-            row.append(Gtk.Label(label="Open Emote", xalign=0, hexpand=True))
+            row.append(Gtk.Label(label=_("Open Emote"), xalign=0, hexpand=True))
             self.global_shortcut_button = Gtk.Button(valign=Gtk.Align.CENTER)
             self.global_shortcut_button.connect(
                 "clicked", self.setup_wayland_global_shortcut
@@ -108,8 +108,10 @@ class KeyboardShortcuts(Adw.Dialog):
             self.refresh_wayland_global_shortcut()
         else:
             row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
-            row.append(Gtk.Label(label="Open Emote", xalign=0, hexpand=True))
+            row.append(Gtk.Label(label=_("Open Emote"), xalign=0, hexpand=True))
             accelerator, label = user_data.load_accelerator()
+            if not accelerator:
+                label = _("Unassigned")
             self.record_button = Gtk.Button(child=ShortcutLabel(label, accelerator))
             self.record_button.connect("clicked", self.start_recording)
             row.append(self.record_button)
@@ -118,10 +120,10 @@ class KeyboardShortcuts(Adw.Dialog):
         box.append(Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL))
 
         for label, binding in (
-            ("Select Emoji", "Return"),
-            ("Add to Selection", "<Shift>Return"),
-            ("Next Category", "<Control>Tab"),
-            ("Previous Category", "<Control><Shift>Tab"),
+            (_("Select Emoji"), "Return"),
+            (_("Add to Selection"), "<Shift>Return"),
+            (_("Next Category"), "<Control>Tab"),
+            (_("Previous Category"), "<Control><Shift>Tab"),
         ):
             row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
             row.append(Gtk.Label(label=label, xalign=0, hexpand=True))
@@ -140,7 +142,7 @@ class KeyboardShortcuts(Adw.Dialog):
             return
         started = application.set_wayland_global_shortcut()
         if started:
-            self.global_shortcut_button.set_label("Opening…")
+            self.global_shortcut_button.set_label(_("Opening…"))
             self.global_shortcut_button.set_sensitive(False)
         else:
             self.refresh_wayland_global_shortcut()
@@ -155,31 +157,33 @@ class KeyboardShortcuts(Adw.Dialog):
         else:
             registered = self.picker.get_application().is_wayland_shortcut_registered()
             self.global_shortcut_button.set_label(
-                "Details…" if registered else "Set up…"
+                _("Details…") if registered else _("Set up…")
             )
             self.global_shortcut_button.set_tooltip_text(
-                "About the disabled shortcut" if registered else "Set up shortcut"
+                _("About the disabled shortcut") if registered else _("Set up shortcut")
             )
             self.global_shortcut_button.set_sensitive(True)
             self.global_shortcut_button.set_visible(True)
-            self.global_shortcut_value.set_label("Disabled" if registered else "")
+            self.global_shortcut_value.set_label(_("Disabled") if registered else "")
             self.global_shortcut_value.set_visible(registered)
 
     def start_recording(self, _button):
         self.recording = True
-        self.record_button.get_child().set_label("Press a shortcut…")
+        self.record_button.get_child().set_label(_("Press a shortcut…"))
 
     def on_key_pressed(self, _controller, keyval, _keycode, state):
         if not self.recording:
             return False
         if keyval == Gdk.KEY_Escape:
             accelerator, label = user_data.load_accelerator()
+            if not accelerator:
+                label = _("Unassigned")
             self.record_button.get_child().set_label(label, accelerator)
             self.recording = False
             return True
         if keyval == Gdk.KEY_BackSpace:
             self.update_accelerator("", "Unassigned")
-            self.record_button.get_child().set_label("Unassigned", "")
+            self.record_button.get_child().set_label(_("Unassigned"), "")
             self.recording = False
             return True
 
@@ -191,7 +195,7 @@ class KeyboardShortcuts(Adw.Dialog):
             | Gdk.ModifierType.ALT_MASK
             | Gdk.ModifierType.SUPER_MASK
         ):
-            self.record_button.get_child().set_label("Include Ctrl, Alt, or Super")
+            self.record_button.get_child().set_label(_("Include Ctrl, Alt, or Super"))
             return True
         accelerator = Gtk.accelerator_name(keyval, modifiers)
         label = Gtk.accelerator_get_label(keyval, modifiers)

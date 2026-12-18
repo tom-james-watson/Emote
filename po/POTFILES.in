@@ -1,0 +1,10 @@
+emote/clipboard.py
+emote/emojis.py
+emote/keyboard_shortcuts.py
+emote/picker.py
+emote/picker_dialogs.py
+emote/settings.py
+emote/statistics.py
+emote/user_data.py
+emote/wayland_shortcut.py
+emote/__init__.py

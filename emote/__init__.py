@@ -99,7 +99,7 @@ class EmoteApplication(Adw.Application):
                     (
                         "",
                         {
-                            "reason": GLib.Variant("s", "Emote autostart"),
+                            "reason": GLib.Variant("s", _("Emote autostart")),
                             "autostart": GLib.Variant("b", True),
                             "background": GLib.Variant("b", True),
                             "commandline": GLib.Variant("as", ["emote"]),
@@ -415,13 +415,13 @@ class EmoteApplication(Adw.Application):
     def handle_wayland_paste_unavailable(self, backend, error=None):
         if self.wayland_paste is backend:
             if isinstance(error, PermissionNotSavedError):
-                self.wayland_paste_error_message = (
+                self.wayland_paste_error_message = _(
                     "Automatic paste needs permission that your desktop can remember. "
                     "Enable it again in Preferences and allow your desktop to remember "
                     "the permission. Your emojis will still be copied to the clipboard."
                 )
             elif isinstance(error, SessionEndedError):
-                self.wayland_paste_error_message = (
+                self.wayland_paste_error_message = _(
                     "Your desktop stopped keyboard control. Your emojis will still be "
                     "copied to the clipboard. You can enable automatic paste again "
                     "in Preferences."
