@@ -80,7 +80,7 @@ class ClipboardRestore:
         if self._provider is not None and not self._owns_clipboard():
             self.cancel()
         elif self._capture is not None:
-            self._capture.fail("The clipboard changed while it was being saved.")
+            self._capture.fail(_("The clipboard changed while it was being saved."))
 
     def cancel(self):
         self._generation += 1
@@ -95,7 +95,7 @@ class ClipboardRestore:
         self._provider = None
         self._portal_setter = None
         if self._capture is not None:
-            self._capture.fail("Clipboard saving was cancelled.")
+            self._capture.fail(_("Clipboard saving was cancelled."))
 
     def copy(self, text, callback):
         """Call callback(paste_sent, error) after copying, or without changing on error."""
@@ -120,7 +120,7 @@ class ClipboardRestore:
             # changed is synchronous on some backends: set our expected owner first.
             if not self.clipboard.set_content(self._provider):
                 self.cancel()
-                callback(None, "Could not copy the emoji to the clipboard.")
+                callback(None, _("Could not copy the emoji to the clipboard."))
                 return
             callback(
                 ClipboardPaste(self, generation, preserve and self.needs_portal), None
@@ -176,7 +176,7 @@ class ClipboardSnapshot:
         self.formats = list(self.clipboard.get_formats().get_mime_types())
         if not self.formats:
             if not self.clipboard.get_formats().is_empty():
-                self.fail("The clipboard contains a format that cannot be saved.")
+                self.fail(_("The clipboard contains a format that cannot be saved."))
             else:
                 self.finish(None)
             return
@@ -185,7 +185,7 @@ class ClipboardSnapshot:
 
     def _timeout(self):
         self.timer = None
-        self.fail("Saving the clipboard took too long.")
+        self.fail(_("Saving the clipboard took too long."))
         return GLib.SOURCE_REMOVE
 
     def _next_format(self):
@@ -221,7 +221,7 @@ class ClipboardSnapshot:
                 return
             self.total += chunk.get_size()
             if self.total > MAX_SNAPSHOT_BYTES:
-                self.fail("The clipboard is too large to save (over 32 MiB).")
+                self.fail(_("The clipboard is too large to save (over 32 MiB)."))
                 return
             if chunk.get_size():
                 self.data.extend(chunk.get_data())

@@ -12,7 +12,7 @@ MOST_USED_EMOJI_SIZE = 20
 
 class Statistics(Adw.PreferencesDialog):
     def __init__(self, picker):
-        super().__init__(title="Statistics", search_enabled=False)
+        super().__init__(title=_("Statistics"), search_enabled=False)
         self.set_content_width(440)
         self.set_content_height(580)
         self.set_font_map(picker.root.get_font_map())
@@ -23,14 +23,16 @@ class Statistics(Adw.PreferencesDialog):
 
         counts = user_data.load_emoji_usage_counts()
         summary = Adw.PreferencesGroup()
-        summary.add(self.summary_row(sum(counts.values()), "Emojis used"))
-        summary.add(self.summary_row(len(counts), "Unique emojis"))
+        summary.add(self.summary_row(sum(counts.values()), _("Emojis used")))
+        summary.add(self.summary_row(len(counts), _("Unique emojis")))
         page.add(summary)
 
-        group = Adw.PreferencesGroup(title=f"Top {MOST_USED_LIMIT}")
+        group = Adw.PreferencesGroup(
+            title=_("Top {limit}").format(limit=MOST_USED_LIMIT)
+        )
         page.add(group)
         if not counts:
-            group.set_description("No emojis used yet")
+            group.set_description(_("No emojis used yet"))
             return
 
         attributes = (
@@ -47,7 +49,7 @@ class Statistics(Adw.PreferencesDialog):
             try:
                 emoji = emojis.get_emoji_by_char(char)
             except Exception:
-                emoji = {"char": char, "name": "Unavailable emoji", "skintone": None}
+                emoji = {"char": char, "name": _("Unavailable emoji"), "skintone": None}
             row = Adw.ActionRow(title=emoji["name"], title_lines=1, use_markup=False)
             row.set_tooltip_text(emoji["name"])
             glyph = Gtk.Label(label=picker.get_skintone_char(emoji), width_request=28)

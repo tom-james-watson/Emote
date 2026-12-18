@@ -172,23 +172,23 @@ class EmojiPicker(PickerDialogs, Adw.ApplicationWindow):
         bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         bar.add_css_class("picker-header")
         self.search_entry = Gtk.SearchEntry()
-        self.search_entry.set_placeholder_text("Search emoji")
+        self.search_entry.set_placeholder_text(_("Search emoji"))
         self.search_entry.set_hexpand(True)
         self.search_entry.connect("changed", self.on_search_changed)
         bar.append(self.search_entry)
 
         menu = Gio.Menu()
         standard_section = Gio.Menu()
-        standard_section.append("Preferences", "win.preferences")
-        standard_section.append("Keyboard Shortcuts", "win.shortcuts")
-        standard_section.append("Statistics", "win.statistics")
-        standard_section.append("About Emote", "win.about")
+        standard_section.append(_("Preferences"), "win.preferences")
+        standard_section.append(_("Keyboard Shortcuts"), "win.shortcuts")
+        standard_section.append(_("Statistics"), "win.statistics")
+        standard_section.append(_("About Emote"), "win.about")
         menu.append_section(None, standard_section)
         quit_section = Gio.Menu()
-        quit_section.append("Quit Emote", "app.quit")
+        quit_section.append(_("Quit Emote"), "app.quit")
         menu.append_section(None, quit_section)
         self.menu_button = Gtk.MenuButton(icon_name="open-menu-symbolic")
-        self.menu_button.set_tooltip_text("Menu")
+        self.menu_button.set_tooltip_text(_("Menu"))
         self.menu_button.set_menu_model(menu)
         self.menu_button.connect("notify::active", self.on_menu_active_changed)
         bar.append(self.menu_button)
@@ -1139,11 +1139,13 @@ class EmojiPicker(PickerDialogs, Adw.ApplicationWindow):
             self.root.set_sensitive(True)
             if error is not None:
                 dialog = Adw.AlertDialog.new(
-                    "Could not save the clipboard",
-                    f"{error}\n\nYour clipboard has not been replaced. "
-                    "Try again or turn off Restore clipboard in Preferences.",
+                    _("Could not save the clipboard"),
+                    _(
+                        "{error}\n\nYour clipboard has not been replaced. "
+                        "Try again or turn off Restore clipboard in Preferences."
+                    ).format(error=error),
                 )
-                dialog.add_response("close", "Close")
+                dialog.add_response("close", _("Close"))
                 self.show_dialog(dialog)
                 return
             user_data.update_recent_emojis(emoji)

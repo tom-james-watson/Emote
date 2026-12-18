@@ -47,6 +47,33 @@ These tests use the GTK and libadwaita system packages listed above, but do not 
 pipenv run python -m unittest tests.test_wayland_shortcut -v
 ```
 
+## Translations
+
+UI text is wrapped in `_()` and translated through gettext. `po/fr.po` holds
+the French translation; `po/POTFILES.in` lists the files to scan and
+`po/LINGUAS` the languages to build. Packaged builds (Flatpak, Snap) compile
+and install the catalog automatically through meson, and the app picks the
+right language from the desktop's locale at startup, with no setting to
+toggle.
+
+To see translations with `make dev` (which runs from source, outside the
+meson/Flatpak build), compile the catalog once:
+
+```bash
+make translations
+```
+
+After changing a translatable string, regenerate `po/emote.pot` to see the
+current set of strings (requires `meson`/`ninja`, set up for a Flatpak build
+per [the release guide](releasing.md#building-a-flatpak)):
+
+```bash
+ninja -C build emote-pot
+```
+
+Then update `po/fr.po` by hand, or merge it against the new template with
+`msgmerge --update po/fr.po po/emote.pot`.
+
 ## Testing in desktop VMs
 
 For native desktop, compositor and packaged-app checks, see

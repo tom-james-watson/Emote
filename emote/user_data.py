@@ -41,16 +41,17 @@ EMOJI_SIZE = "emoji_size"
 DEFAULT_EMOJI_SIZE = 28
 EMOJI_SIZES = (20, 24, 28, 32, 36)
 EMOJI_SIZE_LABELS = (
-    "Small (20 px)",
-    "Compact (24 px)",
-    "Default (28 px)",
-    "Large (32 px)",
-    "Extra large (36 px)",
+    _("Small (20 px)"),
+    _("Compact (24 px)"),
+    _("Default (28 px)"),
+    _("Large (32 px)"),
+    _("Extra large (36 px)"),
 )
 
 EMOJI_FONT = "emoji_font"
 EMOJI_FONTS = ("noto", "system")
-EMOJI_FONT_LABELS = ("Noto", "System")
+# "Noto" is the font's proper name and is not translated.
+EMOJI_FONT_LABELS = ("Noto", _("System"))
 
 
 # Ensure the data dir exists

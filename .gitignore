@@ -12,5 +12,11 @@ venv
 /requirements.txt
 flatpak-pip-generator
 
+# Translations: generated locally with `make translations`, built by meson
+# for packaged installs. Never commit the compiled catalog or the
+# regenerable template.
+/po/mo
+/po/emote.pot
+
 # Editors
 .vim

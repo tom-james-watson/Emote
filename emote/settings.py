@@ -10,7 +10,7 @@ from emote.clipboard import restoration_available
 
 class Settings(Adw.PreferencesDialog):
     def __init__(self, picker):
-        super().__init__(title="Preferences", search_enabled=False)
+        super().__init__(title=_("Preferences"), search_enabled=False)
         self.picker = picker
         self._refreshing_auto_paste = False
         self._restore_request = None
@@ -24,21 +24,21 @@ class Settings(Adw.PreferencesDialog):
         self.add(page)
 
         tone = Adw.ComboRow(
-            title="Skin tone", model=Gtk.StringList.new(user_data.SKINTONES)
+            title=_("Skin tone"), model=Gtk.StringList.new(user_data.SKINTONES)
         )
         tone.set_selected(user_data.load_skintone_index())
         tone.connect("notify::selected", self.on_tone_changed)
         group.add(tone)
 
         size = Adw.ComboRow(
-            title="Emoji size", model=Gtk.StringList.new(user_data.EMOJI_SIZE_LABELS)
+            title=_("Emoji size"), model=Gtk.StringList.new(user_data.EMOJI_SIZE_LABELS)
         )
         size.set_selected(user_data.EMOJI_SIZES.index(picker.emoji_size))
         size.connect("notify::selected", self.on_size_changed)
         group.add(size)
 
         font = Adw.ComboRow(
-            title="Emoji font", model=Gtk.StringList.new(user_data.EMOJI_FONT_LABELS)
+            title=_("Emoji font"), model=Gtk.StringList.new(user_data.EMOJI_FONT_LABELS)
         )
         font.set_selected(user_data.EMOJI_FONTS.index(user_data.load_emoji_font()))
         font.connect("notify::selected", self.on_font_changed)
@@ -47,8 +47,8 @@ class Settings(Adw.PreferencesDialog):
         paste_group = Adw.PreferencesGroup()
         page.add(paste_group)
         self.auto_paste = Adw.SwitchRow(
-            title="Automatic paste",
-            subtitle="Paste emojis into the app you were using",
+            title=_("Automatic paste"),
+            subtitle=_("Paste emojis into the app you were using"),
         )
         enabled = (
             user_data.load_wayland_auto_paste_choice() is True
@@ -59,8 +59,8 @@ class Settings(Adw.PreferencesDialog):
         self.auto_paste.connect("notify::active", self.on_auto_paste_changed)
         paste_group.add(self.auto_paste)
         self.restore_clipboard = Adw.SwitchRow(
-            title="Restore clipboard",
-            subtitle="Keep what you copied before inserting an emoji",
+            title=_("Restore clipboard"),
+            subtitle=_("Keep what you copied before inserting an emoji"),
             active=user_data.load_restore_clipboard_enabled(),
             visible=enabled and restoration_available(),
         )
@@ -122,11 +122,13 @@ class Settings(Adw.PreferencesDialog):
             self._restore_request = None
             if error is not None and self.auto_paste.get_active():
                 dialog = Adw.AlertDialog.new(
-                    "Clipboard restoration is off",
-                    "Clipboard access wasn’t granted. You can try enabling this setting "
-                    "again. Automatic paste remains enabled.",
+                    _("Clipboard restoration is off"),
+                    _(
+                        "Clipboard access wasn’t granted. You can try enabling this "
+                        "setting again. Automatic paste remains enabled."
+                    ),
                 )
-                dialog.add_response("close", "Close")
+                dialog.add_response("close", _("Close"))
                 self.picker.show_dialog(dialog)
 
         self.picker.get_application().ensure_clipboard_access(finished)

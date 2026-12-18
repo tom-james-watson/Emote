@@ -27,19 +27,21 @@ class PickerDialogs:
         ):
             return GLib.SOURCE_REMOVE
 
-        dialog = Adw.AlertDialog.new("Enable automatic paste", None)
+        dialog = Adw.AlertDialog.new(_("Enable automatic paste"), None)
         body = Gtk.Label(
-            label="To automatically paste the selected emoji into your current app, "
-            "you must grant the “Remote Interaction” permission and allow your "
-            "desktop to remember it.",
+            label=_(
+                "To automatically paste the selected emoji into your current app, "
+                "you must grant the “Remote Interaction” permission and allow your "
+                "desktop to remember it."
+            ),
             xalign=0,
             wrap=True,
             max_width_chars=42,
         )
         body.add_css_class("dim-label")
         dialog.set_extra_child(body)
-        dialog.add_response("skip", "Skip")
-        dialog.add_response("enable", "Enable")
+        dialog.add_response("skip", _("Skip"))
+        dialog.add_response("enable", _("Enable"))
         dialog.set_default_response("skip")
         dialog.set_close_response("skip")
         dialog.set_response_appearance("enable", Adw.ResponseAppearance.SUGGESTED)
@@ -105,12 +107,14 @@ class PickerDialogs:
         if isinstance(current_dialog, settings.Settings):
             current_dialog.refresh_wayland_auto_paste()
         dialog = Adw.AlertDialog.new(
-            "Automatic paste is off",
+            _("Automatic paste is off"),
             message
-            or "Your desktop refused or ended keyboard control. Your emojis "
-            "will still be copied to the clipboard. You can try again in Preferences.",
+            or _(
+                "Your desktop refused or ended keyboard control. Your emojis "
+                "will still be copied to the clipboard. You can try again in Preferences."
+            ),
         )
-        dialog.add_response("ok", "OK")
+        dialog.add_response("ok", _("OK"))
         dialog.set_close_response("ok")
         if current_dialog is not None:
             # The parent dialog already keeps the picker open, including
@@ -124,10 +128,10 @@ class PickerDialogs:
 
     def show_wayland_shortcut_unassigned(self, onboarding):
         dialog = Adw.AlertDialog.new(
-            "Shortcut is disabled",
-            "You can enable Emote’s shortcut in your desktop’s keyboard settings.",
+            _("Shortcut is disabled"),
+            _("You can enable Emote’s shortcut in your desktop’s keyboard settings."),
         )
-        dialog.add_response("ok", "OK")
+        dialog.add_response("ok", _("OK"))
         dialog.set_close_response("ok")
         dialog.connect(
             "response", self.on_wayland_shortcut_unassigned_response, onboarding
@@ -177,7 +181,7 @@ class PickerDialogs:
             documenters=["Irene Auñón"],
             copyright=f"© Tom Watson {datetime.now().year}",
             website="https://github.com/tom-james-watson/emote",
-            comments="Popup emoji picker for Linux",
+            comments=_("Popup emoji picker for Linux"),
             license_type=Gtk.License.GPL_3_0,
         )
         self.show_dialog(dialog)

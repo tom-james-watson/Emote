@@ -5,10 +5,12 @@ import sys
 
 VERSION = '@VERSION@'
 pkgdatadir = '@pkgdatadir@'
+localedir = '@localedir@'
 
 sys.path.insert(1, pkgdatadir)
 os.environ["EMOTE_PKGDATADIR"] = pkgdatadir
 os.environ["EMOTE_VERSION"] = VERSION
+os.environ["EMOTE_LOCALEDIR"] = localedir
 
 if __name__ == '__main__':
     from emote import main
