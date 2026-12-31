@@ -9,6 +9,7 @@ from gi.repository import Adw, Gio, GLib, Gtk
 
 from emote import config, css, emojis, picker, user_data
 from emote.clipboard import restoration_enabled
+from emote.ibus_paste import IBusPaste, should_use_ibus
 from emote.x11_hotkey import X11Hotkey
 from emote.wayland_paste import (
     PermissionNotSavedError,
@@ -318,6 +319,8 @@ class EmoteApplication(Adw.Application):
             or user_data.load_wayland_auto_paste_choice() is not True
         ):
             return
+        if self.wayland_paste is None and should_use_ibus():
+            self.wayland_paste = IBusPaste(self.on_wayland_paste_ready)
         if self.wayland_paste is None:
             self.wayland_paste = WaylandPaste(
                 on_ready=self.on_wayland_paste_ready,

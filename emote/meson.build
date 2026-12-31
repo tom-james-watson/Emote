@@ -25,6 +25,7 @@ install_data(
   'debouncer.py',
   'emojis.py',
   'emoji_font.py',
+  'ibus_paste.py',
   'keyboard_shortcuts.py',
   'picker.py',
   'picker_dialogs.py',

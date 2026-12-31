@@ -9,6 +9,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, GLib, Gtk
 
 from emote import config, keyboard_shortcuts, settings, statistics, user_data
+from emote.ibus_paste import should_use_ibus
 
 
 class PickerDialogs:
@@ -29,9 +30,13 @@ class PickerDialogs:
 
         dialog = Adw.AlertDialog.new("Enable automatic paste", None)
         body = Gtk.Label(
-            label="To automatically paste the selected emoji into your current app, "
-            "you must grant the “Remote Interaction” permission and allow your "
-            "desktop to remember it.",
+            label=(
+                "Emote can insert the selected emoji directly into your current app."
+                if should_use_ibus()
+                else "To automatically paste the selected emoji into your current app, "
+                "you must grant the “Remote Interaction” permission and allow your "
+                "desktop to remember it."
+            ),
             xalign=0,
             wrap=True,
             max_width_chars=42,
