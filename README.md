@@ -70,7 +70,9 @@ If your desktop does not support the portal, configure a shortcut manually using
 
 Automatic paste is optional on both X11 and Wayland. Turn it on or off in **Preferences**. It is on by default on X11.
 
-On **Wayland**, it also needs your desktop's permission to control the keyboard. Emote offers to enable it during setup. On GNOME, allow “Remote Interaction” when prompted.
+On **GNOME Wayland**, Emote inserts emojis through GNOME's input method service, IBus, and needs no extra permission. The Flatpak can't access IBus, so allow “Remote Interaction” when prompted.
+
+On **other Wayland desktops**, it needs your desktop's permission to control the keyboard. Emote offers to enable it during setup.
 
 Enable **Restore clipboard** in Preferences to keep what you copied before inserting an emoji. It’s off by default and available with automatic paste, except on GNOME Wayland. Allow **Clipboard Access** if prompted.
 

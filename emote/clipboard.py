@@ -28,10 +28,11 @@ def restoration_enabled():
 
 
 class ClipboardPaste:
-    def __init__(self, owner, generation, needs_portal):
+    def __init__(self, owner, generation, needs_portal, text):
         self.owner = owner
         self.generation = generation
         self.needs_portal = needs_portal
+        self.text = text
 
     def __call__(self):
         self.owner._paste_sent(self.generation)
@@ -123,7 +124,8 @@ class ClipboardRestore:
                 callback(None, "Could not copy the emoji to the clipboard.")
                 return
             callback(
-                ClipboardPaste(self, generation, preserve and self.needs_portal), None
+                ClipboardPaste(self, generation, preserve and self.needs_portal, text),
+                None,
             )
 
         if not preserve or reuse:
